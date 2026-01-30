@@ -1,0 +1,750 @@
+/* 
+   =============================================================================
+   GUIDE D'UTILISATION (KIT UI - PUZZLE PIECES)
+   =============================================================================
+   Ce fichier est concu comme une bibliotheque de composants. 
+   Les developpeurs peuvent construire leur jeu en assemblant ces classes :
+
+   [STRUCTURE]
+   - .ui-container       : L'enveloppe principale qui gere le centrage.
+   - .game-content       : La zone centrale style "Pop-up Holographique".
+   - .rules-panel        : Carte laterale droite (Regles).
+   - .tips-panel         : Carte laterale gauche (Astuces).
+
+   [INTERACTIF]
+   - .word-card          : Carte standard pour les elements de jeu (drag & drop).
+   - .check-btn          : Bouton d'action principal (large et lumineux).
+   - .menu-btn           : Bouton secondaire (bordure fine).
+   - .pause-btn          : Bouton carre pour icone (HUD).
+
+   [TEXTE & HUD]
+   - .instruction        : Style pour les consignes/questions.
+   - .score-panel        : Badge HUD pour afficher des metriques.
+   
+   UTILISATION : Appliquez simplement ces classes a vos balises HTML.
+   ============================================================================= 
+*/
+
+/* =============================================================================
+   CONFIGURATION TYPOGRAPHIE
+   ============================================================================= */
+@font-face {
+    font-family: 'Hamston';
+    src: url('police/Hamston.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Spaceton';
+    src: url('police/Spaceton.otf') format('opentype');
+}
+
+:root {
+    /* Typographie : Utilisation de la police custom 'Hamston' avec fallback */
+    --main-font: 'Hamston', 'Spaceton', 'Segoe UI', sans-serif; 
+    
+    /* === PALETTE DE COULEURS (THEME ESPACE) === */
+    --neon-blue: #00f2ff;       /* Cyan electrique principal */
+    --neon-dark: #005f6b;       /* Cyan sombre pour les ombres/bords */
+    --deep-space: #050b14;      /* Fond tres sombre (proche noir) */
+    
+    /* === EFFETS DE VERRE (GLASSMORPHISM) === */
+    --glass-bg: rgba(10, 20, 30, 0.65);     /* Fond semi-transparent */
+    --glass-border: rgba(0, 242, 255, 0.3); /* Bordure subtile */
+    
+    /* === STYLE DES CARTES (MECANIQUE TACTILE) === */
+    --card-bg: #0f1c2e;         /* Fond des cartes */
+    --card-border: #00f2ff;     /* Bordure lumineuse */
+    --card-shadow: #008c99;     /* Ombre 3D (cote inferieur) */
+    --btn-shadow: #006066;      /* Ombre des boutons */
+}
+
+/* =============================================================================
+   RESET & CONFIGURATION GLOBALE
+   ============================================================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none; /* Empeche la selection de texte (UX app) */
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    font-family: var(--main-font);
+    overflow: hidden;
+    height: 100vh;
+    background-color: var(--deep-space);
+    color: #fff;
+    
+    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIj48ZmlsdGVyIGlkPSJnoiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjY1IiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2cpIiBvcGFjaXR5PSIwLjA1Ii8+PC9zdmc+');
+}
+
+/* =============================================================================
+   ARRIERE-PLAN ANIME
+   ============================================================================= */
+.game-background {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0;
+    background: radial-gradient(circle at center, #112 0%, #000 100%);
+}
+
+.stars {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: url('http://www.script-tutorials.com/demos/360/images/stars.png') repeat;
+    z-index: 0;
+}
+
+.twinkling {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: url('http://www.script-tutorials.com/demos/360/images/twinkling.png') repeat;
+    z-index: 1;
+    animation: move-twink-back 200s linear infinite;
+    opacity: 0.4;
+}
+
+@keyframes move-twink-back {
+    from {background-position:0 0;}
+    to {background-position:-10000px 5000px;}
+}
+
+/* =============================================================================
+   INTERFACE UTILISATEUR (HUD)
+   ============================================================================= */
+.ui-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* --- SCORE HUD (Haut Droite) --- */
+.score-panel {
+    position: absolute;
+    top: 30px; right: 40px;
+    background: var(--glass-bg);
+    padding: 15px 40px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Forme Tech : Coins coupes pour un look futuriste */
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+}
+
+.score-label {
+    font-size: 0.8rem;
+    color: var(--neon-blue);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+.score-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 10px var(--neon-blue);
+}
+
+/* --- BOUTON PAUSE (Haut Gauche) --- */
+.pause-btn {
+    position: absolute;
+    top: 30px; left: 40px;
+    width: 55px; height: 55px;
+    border: 2px solid var(--glass-border);
+    border-radius: 15px; /* Carre arrondi style app */
+    background: var(--glass-bg);
+    color: var(--neon-blue);
+    font-weight: 900;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0, 242, 255, 0.2); /* Petit effet 3D */
+    transition: transform 0.1s, box-shadow 0.1s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 50; /* Au-dessus de tout */
+}
+
+.pause-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0, 242, 255, 0.2);
+}
+
+/* --- CARTE REGLES (Droite Milieu) --- */
+.rules-panel {
+    position: fixed; /* Change de absolute a fixed pour garantir la visibilite */
+    top: 50%;
+    right: 30px; /* Deplace a droite */
+    left: auto; /* Annule le positionnement gauche */
+    transform: translateY(-50%);
+    width: 320px; /* Agrandissement de la carte (260px -> 320px) */
+    background: rgba(10, 20, 30, 0.95); /* Fond plus opaque */
+    border: 1px solid var(--glass-border);
+    border-top: 4px solid var(--neon-blue);
+    border-radius: 16px;
+    padding: 30px; /* Padding augmente (25px -> 30px) */
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8); /* Ombre plus forte */
+    z-index: 90; /* Z-index tres eleve pour passer devant tout */
+}
+
+.rules-title {
+    color: var(--neon-blue);
+    font-size: 1.3rem; /* Titre plus grand (1.1rem -> 1.3rem) */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px; /* Marge augmentee */
+    border-bottom: 1px solid rgba(0, 242, 255, 0.3);
+    padding-bottom: 10px;
+    text-shadow: 0 0 5px rgba(0, 242, 255, 0.5);
+}
+
+.rules-list {
+    list-style: none;
+    padding: 0;
+}
+
+.rules-list li {
+    position: relative;
+    color: #ddd;
+    font-size: 1.05rem; /* Texte plus grand (0.95rem -> 1.05rem) */
+    margin-bottom: 15px; /* Espacement augmente */
+    padding-left: 25px; /* Padding gauche augmente */
+    line-height: 1.5;
+}
+
+.rules-list li::before {
+    content: "►";
+    position: absolute;
+    left: 0;
+    color: var(--neon-blue);
+    font-size: 0.8rem;
+    top: 2px;
+}
+
+/* =============================================================================
+   ZONE DE JEU CENTRALE (GAMEPLAY) - STYLE POP-UP / MESSAGE
+   ============================================================================= */
+.game-content {
+    flex: 1;
+    width: 95%; /* Un peu de marge sur les cotes */
+    max-width: 1200px; /* Elargi pour un format paysage */
+    min-height: 500px; /* Hauteur minimale pour imposer la presence */
+    margin-top: 150px; /* Espace augmente pour baisser la zone de jeu */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    
+    /* Style Pop-up / Message Panel */
+    background: rgba(13, 22, 35, 0.85); /* Fond sombre semi-transparent */
+    border: 1px solid var(--neon-blue);
+    border-top: 4px solid var(--neon-blue); /* En-tete accentue */
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 
+        0 0 40px rgba(0, 242, 255, 0.15), /* Glow global */
+        0 10px 30px rgba(0, 0, 0, 0.5);   /* Ombre portee pour profondeur */
+    backdrop-filter: blur(12px);
+    position: relative; /* Pour les elements decoratifs */
+    overflow: hidden; /* Contient les effets de scan */
+}
+
+/* Header decoratif "INCOMING MESSAGE" */
+.game-content::before {
+    content: "TRANSMISSION ENTRANCE // ID: 884-X";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background: linear-gradient(90deg, rgba(0, 242, 255, 0.2), transparent);
+    color: var(--neon-blue);
+    font-size: 0.7rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    padding: 8px 20px;
+    box-sizing: border-box;
+    text-shadow: 0 0 5px currentColor;
+    pointer-events: none;
+}
+
+/* Coin decoratif tech en bas a droite */
+.game-content::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, transparent 50%, var(--neon-blue) 50%);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* --- CONSIGNE DE JEU --- */
+.instruction {
+    text-align: left;
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    border-left: 4px solid var(--neon-blue);
+    padding-left: 20px;
+    background: linear-gradient(90deg, rgba(0, 242, 255, 0.1), transparent);
+}
+
+/* --- ZONE DE DEPOT (TARGET ZONE) --- */
+.sentence-area {
+    min-height: 100px;
+    background: rgba(0, 242, 255, 0.05);
+    /* Bords en pointilles typique des zones de drop */
+    border: 3px dashed rgba(0, 242, 255, 0.3);
+    border-radius: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 15px;
+    gap: 12px;
+    transition: background 0.3s;
+    position: relative;
+}
+
+.sentence-area:hover {
+    background: rgba(0, 242, 255, 0.1);
+    border-color: rgba(0, 242, 255, 0.6);
+}
+
+.placeholder-text {
+    color: rgba(0, 242, 255, 0.4);
+    font-size: 1.1rem;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+/* --- BANQUE DE MOTS (SOURCE ZONE) --- */
+.word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+}
+
+/* =============================================================================
+   CARTES INTERACTIVES (STYLE DUOLINGO x SPACE)
+   ============================================================================= */
+.word-card {
+    /* Base style */
+    background-color: var(--card-bg);
+    color: #fff;
+    font-size: 1.2rem;
+    font-family: var(--main-font);
+    padding: 12px 24px;
+    border-radius: 16px;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    
+    /* Le fameux look "Brique" 3D */
+    border: 2px solid var(--card-border);
+    border-bottom-width: 6px; /* Donne l'epaisseur */
+    border-bottom-color: var(--card-shadow);
+    
+    /* Transitions pour l'animation */
+    transition: transform 0.15s cubic-bezier(0.4, 0.0, 0.2, 1), 
+                border-bottom-width 0.15s;
+    
+    /* Glow interne */
+    box-shadow: inset 0 0 10px rgba(0, 242, 255, 0.1);
+}
+
+/* Etat survol (Hover) */
+.word-card:not(.disabled):hover {
+    background-color: rgba(0, 242, 255, 0.15);
+    transform: translateY(-2px);
+    /* On augmente legerement l'ombre pour accentuer le survol */
+    border-bottom-width: 8px;
+}
+
+/* Etat Actif (Clic - Pression) */
+.word-card:active {
+    transform: translateY(4px); /* La carte descend physiquement */
+    border-bottom-width: 2px;   /* L'ombre s'ecrase */
+    border-bottom-color: var(--card-border); /* Petit flash de couleur */
+}
+
+/* Etat utilise/desactive (Grise) */
+.word-card.disabled {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.1);
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+    border-bottom-width: 2px;
+    cursor: default;
+    transform: translateY(4px); /* Reste en bas */
+    box-shadow: none;
+}
+
+/* Animation d'apparition dans la zone cible */
+@keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Style specifique quand la carte est dans la target-zone */
+.sentence-area .word-card {
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    /* Inversion des couleurs pour lisibilite */
+    background-color: var(--neon-blue);
+    color: #000;
+    font-weight: bold;
+    border-color: #fff;
+    border-bottom-color: #008c99; /* Ombre plus foncee du cyan */
+}
+
+/* =============================================================================
+   PIED DE PAGE & VALIDATION
+   ============================================================================= */
+.footer-area {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.check-btn {
+    width: 100%;
+    max-width: 300px;
+    padding: 18px 0;
+    
+    /* Style Bouton 3D "Launch" */
+    background: linear-gradient(to bottom, #00f2ff, #00c3ce);
+    color: #050b14;
+    
+    border: none;
+    border-radius: 16px;
+    border-bottom: 6px solid #00757c; /* Ombre solide 3D */
+    
+    font-family: var(--main-font);
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    
+    transition: all 0.15s;
+    box-shadow: 0 10px 20px rgba(0, 242, 255, 0.2);
+}
+
+.check-btn:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    border-bottom-width: 8px;
+    box-shadow: 0 15px 30px rgba(0, 242, 255, 0.4);
+}
+
+.check-btn:active {
+    transform: translateY(4px);
+    border-bottom-width: 2px;
+    box-shadow: 0 2px 10px rgba(0, 242, 255, 0.2);
+}
+
+/* Feedback text */
+.feedback {
+    height: 24px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-shadow: 0 0 10px currentColor;
+    letter-spacing: 1px;
+}
+.feedback.success { color: #00ff88; }
+.feedback.error { color: #ff3366; }
+
+/* =============================================================================
+   ZONE ASTUCES (BAS GAUCHE)
+   ============================================================================= */
+.tips-panel {
+    position: absolute;
+    bottom: 40px; /* Un peu plus haut */
+    left: 40px;
+    width: 450px; /* Plus large pour les grands ecrans */
+    background: var(--glass-bg);
+    border: 1px solid var(--neon-blue);
+    border-left: 6px solid var(--neon-blue); /* Bordure accentuee */
+    border-radius: 0 16px 16px 0; /* Arrondis plus prnonces */
+    padding: 25px 35px; /* Plus d'espace interne */
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+    transition: opacity 0.5s;
+    z-index: 20;
+}
+
+.tips-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: var(--neon-blue);
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    opacity: 0.9;
+    text-shadow: 0 0 5px rgba(0, 242, 255, 0.5);
+}
+
+#ui-tip-text {
+    font-size: 1.1rem; /* Texte plus grand et lisible */
+    color: #f0f0f0;
+    line-height: 1.6;
+    font-style: italic;
+    margin: 0;
+}
+
+/* =============================================================================
+   MENU PAUSE (SUPERPOSITION)
+   ============================================================================= */
+.pause-menu {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(5, 11, 20, 0.9);
+    backdrop-filter: blur(20px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+
+.pause-menu.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pause-content {
+    background: rgba(15, 25, 40, 0.95);
+    border: 2px solid var(--neon-blue);
+    padding: 40px 60px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(0, 242, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 300px;
+}
+
+.pause-content h2 {
+    color: #fff;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    text-shadow: 0 0 15px var(--neon-blue);
+}
+
+.menu-btn {
+    padding: 15px;
+    background: transparent;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    color: #fff;
+    font-family: var(--main-font);
+    font-size: 1.1rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: 0.2s;
+}
+
+.menu-btn:hover {
+    border-color: var(--neon-blue);
+    background: rgba(0, 242, 255, 0.1);
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+}
+
+.menu-btn.warning:hover {
+    border-color: #ff3366;
+    background: rgba(255, 51, 102, 0.1);
+    box-shadow: 0 0 15px rgba(255, 51, 102, 0.3);
+    color: #ff3366;
+}
+
+/* =============================================================================
+   RESPONSIVE DESIGN (MOBILE & TABLETTE)
+   ============================================================================= */
+
+/* --- TABLETTES & PETITS ECRANS (max-width: 1024px) --- */
+@media (max-width: 1024px) {
+    .game-content {
+        width: 90%;
+        margin-top: 120px;
+        min-height: auto;
+        padding: 30px;
+    }
+    
+    .tips-panel {
+        width: 350px;
+        bottom: 20px;
+        left: 20px;
+        padding: 20px;
+    }
+
+    /* Masquer ou adapter les regles sur tablette si trop encombrant */
+    .rules-panel {
+        width: 220px;
+        left: 20px;
+        padding: 15px;
+    }
+}
+
+/* --- MOBILE (max-width: 768px) --- */
+@media (max-width: 768px) {
+    body {
+        overflow-y: auto; /* Autorise le scroll sur mobile */
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .ui-container {
+        height: auto;
+        min-height: 100vh;
+        padding: 10px;
+        padding-bottom: 40px;
+    }
+
+    /* Ajustement du HUD pour gagner de la place */
+    .pause-btn {
+        width: 45px;
+        height: 45px;
+        top: 15px;
+        left: 15px;
+        font-size: 1rem;
+    }
+
+    .score-panel {
+        top: 15px;
+        right: 15px;
+        padding: 10px 20px;
+    }
+
+    .score-label {
+        font-size: 0.7rem;
+    }
+
+    .score-value {
+        font-size: 1.5rem;
+    }
+
+    /* Zone de jeu compacte */
+    .game-content {
+        margin-top: 80px; /* Remonte encore plus */
+        width: 100%;
+        padding: 15px; /* Moins de padding */
+        gap: 15px; /* Moins d'espace entre les elements */
+        border-radius: 12px;
+    }
+
+    .game-content::before {
+        font-size: 0.55rem;
+        padding: 6px 10px;
+        height: 25px; /* Header moins haut */
+    }
+
+    .instruction {
+        font-size: 1.1rem; /* Texte instruction plus petit */
+        padding-left: 10px;
+        margin-top: 10px; /* Espace pour le header */
+    }
+
+    .sentence-area {
+        min-height: 60px; /* Zone plus compacte */
+        padding: 10px;
+    }
+
+    .word-bank {
+        padding: 5px;
+        gap: 8px; /* Mots plus rapproches */
+        justify-content: center;
+    }
+
+    .word-card {
+        padding: 8px 14px; /* Cartes plus petites */
+        font-size: 0.9rem;
+    }
+
+    /* Bouton valider plus accessible mais moins massif */
+    .footer-area {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .check-btn {
+        width: 100%;
+        max-width: none;
+        padding: 12px 0; /* Bouton moins haut */
+        font-size: 1rem;
+        border-radius: 8px;
+    }
+
+    /* Astuces compactes */
+    .tips-panel {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        width: 100%;
+        margin-top: 20px;
+        padding: 15px 20px; /* Padding reduit */
+        border-radius: 12px;
+        border-left: 1px solid var(--neon-blue);
+        border-top: 3px solid var(--neon-blue);
+    }
+    
+    .tips-label {
+        font-size: 0.75rem;
+        margin-bottom: 5px;
+    }
+    
+    #ui-tip-text {
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    /* Regles compactes */
+    .rules-panel {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        width: 100%;
+        margin-top: 15px;
+        margin-bottom: 20px;
+        padding: 15px 20px;
+        order: 2;
+        z-index: 10; /* Reset z-index pour ne pas passer devant le menu pause */
+    }
+    
+    .rules-title {
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+    
+    .rules-list li {
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+    }
+}

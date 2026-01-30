@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interface de Jeu Standardisee</title>
+    <link rel="stylesheet" href="asset/style.css">
+    <script src="asset/script.js" defer></script>
+</head>
+<body>
+    <!-- 
+        ZONE ARRIERE-PLAN (BACKGROUND)
+        Contient les elements decoratifs animes (etoiles, scintillements).
+        Cette zone peut etre remplacee par un Canvas si le jeu evolue vers la 3D.
+    -->
+    <div id="game-background" class="game-background">
+        <div class="stars"></div>
+        <div class="twinkling"></div>
+    </div>
+
+    <!-- 
+        CONTENEUR UI PRINCIPAL
+        Superposition (Overlay) contenant toute l'interface utilisateur.
+        Gere le positionnement des elements HUD et des zones interactives.
+    -->
+    <div id="ui-container" class="ui-container">
+        
+        <!-- 
+            AFFICHAGE DU SCORE (Haut Droite)
+            - ui-score-container : Conteneur visuel style HUD verre
+            - ui-score-value : Cible pour l'injection dynamique du score via JS
+        -->
+        <div id="ui-score-container" class="score-panel">
+            <span id="ui-score-label" class="score-label">SCORE</span>
+            <span id="ui-score-value" class="score-value">0</span>
+        </div>
+
+        <!-- 
+            BOUTON PAUSE (Haut Gauche)
+            - ui-pause-trigger : Declencheur pour ouvrir l'overlay de pause
+        -->
+        <button id="ui-pause-trigger" class="pause-btn">
+            <span>II</span>
+        </button>
+
+        <!-- 
+            CARTE REGLES (Droite Milieu)
+            - ui-rules-card : Panneau informatif modifiable
+            - Positionne verticalement entre le haut et le bas
+        -->
+        <div id="ui-rules-card" class="rules-panel">
+            <h3 class="rules-title">REGLES DU JEU</h3>
+            <ul class="rules-list">
+                <li>Assemblez les mots pour traduire la phrase.</li>
+                <li>L'ordre des mots est crucial.</li>
+                <li>Cliquez sur "VERIFIER" pour valider.</li>
+                <li>Attention au temps (bientot disponible) !</li>
+            </ul>
+        </div>
+
+        <!-- 
+            ZONE DE JEU CENTRALE (GAMEPLAY)
+            Contient la question, la zone de reponse et la banque des mot 
+        -->
+        <div class="game-content">
+            
+            <!-- 
+                CONSIGNE / QUESTION
+                - ui-instruction-display : Affiche la phrase a traduire ou l'instruction
+            -->
+            <h2 id="ui-instruction-display" class="instruction">Traduisez cette phrase : "The planet is red"</h2>
+
+            <!-- 
+                ZONE CIBLE (DROP ZONE)
+                - ui-target-zone : Zone ou le joueur glisse/depose les mots
+                Contient un texte placeholder qui disparait quand des mots sont ajoutes.
+            -->
+            <div id="ui-target-zone" class="sentence-area">
+                <div class="placeholder-text">Glissez les mots ici...</div>
+            </div>
+
+            <!-- 
+                BANQUE DE MOTS (SOURCE ZONE)
+                - ui-source-zone : Contient les mots disponibles (choix)
+                - interactive-item : Classe marqueur pour le script JS
+            -->
+            <div id="ui-source-zone" class="word-bank">
+                <!-- Les elements interactifs sont generes ou places ici -->
+                <div id="item-1" class="word-card interactive-item">La</div>
+                <div id="item-2" class="word-card interactive-item">planete</div>
+                <div id="item-3" class="word-card interactive-item">est</div>
+                <div id="item-4" class="word-card interactive-item">rouge</div>
+                <div id="item-5" class="word-card interactive-item">bleue</div>
+                <div id="item-6" class="word-card interactive-item">Mars</div>
+                <div id="item-7" class="word-card interactive-item">petite</div>
+            </div>
+        </div>
+
+        <!-- 
+            ZONE D'ACTION (PIED DE PAGE)
+            - ui-validate-btn : Bouton principal pour verifier la reponse
+            - ui-feedback-display : Zone de retour visuel (Succes/Erreur)
+        -->
+        <div class="footer-area">
+            <button id="ui-validate-btn" class="check-btn">VERIFIER</button>
+            <div id="ui-feedback-display" class="feedback"></div>
+        </div>
+
+        <!-- 
+            ZONE ASTUCES (BAS GAUCHE)
+            - ui-tips-container : Conteneur encadre pour les astuces
+            - ui-tip-text : L'endroit ou le texte de l'astuce s'affiche
+        -->
+        <div id="ui-tips-container" class="tips-panel">
+            <span class="tips-label">PRO TIPS</span>
+            <p id="ui-tip-text">Chargement des donnees...</p>
+        </div>
+
+        <!-- 
+            MENU PAUSE (OVERLAY)
+            - ui-pause-overlay : Ecran modal couvrant tout le jeu
+            - hidden : Classe utilitaire pour masquer l'overlay par defaut
+        -->
+        <div id="ui-pause-overlay" class="pause-menu hidden">
+            <div id="ui-pause-content" class="pause-content">
+                <h2 id="ui-pause-title">PAUSE</h2>
+                <button id="btn-resume" class="menu-btn">Reprendre</button>
+                <button id="btn-options" class="menu-btn">Options</button>
+                <button id="btn-quit" class="menu-btn warning">Quitter</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
